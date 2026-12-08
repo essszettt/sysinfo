@@ -56,6 +56,10 @@
 /*============================================================================*/
 /*                               Defines                                      */
 /*============================================================================*/
+#if defined(__SDCC)
+/* warning 323: Function main should be void main(void) or int main(void) */
+#pragma disable_warning 323
+#endif
 
 /*============================================================================*/
 /*                               Namespaces                                   */
@@ -521,9 +525,13 @@ int showInfo(void)
 
   if (ESX_DOSVERSION_NEXTOS_48K != (uiVersion = esx_m_dosversion()))
   {
+    version_t tVersion;
+    tVersion.uiMajor = zxn_bcd2bin(ESX_DOSVERSION_NEXTOS_MAJOR(uiVersion));
+    tVersion.uiMinor = zxn_bcd2bin(ESX_DOSVERSION_NEXTOS_MINOR(uiVersion));
+    tVersion.uiPatch = 0;
+
     snprintf(acBuffer, sizeof(acBuffer), "NextOS %u.%02u",
-             ESX_DOSVERSION_NEXTOS_MAJOR(uiVersion),
-             ESX_DOSVERSION_NEXTOS_MINOR(uiVersion));
+             tVersion.uiMajor, tVersion.uiMinor);
   }
   else
   {
@@ -556,7 +564,7 @@ int zprintf(const char_t* acFmt, ...)
 
   if (!g_tState.bQuiet)
   {
-    (void) printf(g_tState.dump.acBuffer);
+    (void) printf("%s", g_tState.dump.acBuffer);
   }
 
   if (INV_FILE_HND != g_tState.dump.hFile)

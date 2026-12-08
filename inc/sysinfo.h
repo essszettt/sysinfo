@@ -61,6 +61,7 @@ and the log file.
 #define sKEY_UNKNOWN  "unknown"
 #define sKEY_PRESSED  "pressed"
 #define sKEY_RELEASED "released"
+#define sKEY_RESERVED "reserved"
 
 /*============================================================================*/
 /*                               Namespaces                                   */

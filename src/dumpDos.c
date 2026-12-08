@@ -128,8 +128,8 @@ int dumpOperatingSystem(void)
     }
 
     zprintf(DUMP_NOSNAME " = %u.%02u\n", "DOSVERSION",
-            ESX_DOSVERSION_NEXTOS_MAJOR(uiOsVersion),
-            ESX_DOSVERSION_NEXTOS_MINOR(uiOsVersion));
+            zxn_bcd2bin(ESX_DOSVERSION_NEXTOS_MAJOR(uiOsVersion)),
+            zxn_bcd2bin(ESX_DOSVERSION_NEXTOS_MINOR(uiOsVersion)));
     zprintf("+ " DUMP_NOSSUB " = %s\n", "MODE", acValue);
   }
 

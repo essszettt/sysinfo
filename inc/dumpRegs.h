@@ -88,7 +88,7 @@ typedef struct _regentry
   const uint8_t uiNumber;
 
   /*!
-  Special flags to to signal various output formats
+  Special flags to signal various output formats
   */
   const uint8_t uiFlags;
 

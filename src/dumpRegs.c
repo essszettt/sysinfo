@@ -345,13 +345,14 @@ static int dumpRegister_00_3F(uint8_t uiRegNum, uint8_t uiValue)
       {
         case 0b00001000: acValue = "Emulator"; break;
         case 0b00001010: acValue = "ZX Spectrum Next"; break;
-        case 0b11111010: acValue = "ZX Spectrum Next Anti Brick"; break;
-        case 0b10011010: acValue = "NEXT Core on UnAmiga Reloaded"; break;
+        case 0b11111010: acValue = "ZX Spectrum Next Anti-Brick"; break;
+        case 0b10001010: acValue = "NEXT Core on nanoNEXT"; break;
+        case 0b10011010: acValue = "NEXT Core on UnAmiga Rld."; break;
         case 0b10101010: acValue = "NEXT Core on UnAmiga"; break;
         case 0b10111010: acValue = "NEXT Core on SiDi"; break;
         case 0b11001010: acValue = "NEXT Core on MiST"; break;
         case 0b11011010: acValue = "NEXT Core on MiSTer"; break;
-        case 0b11101010: acValue = "NEXT Core on ZX-DOS/gomaDOS"; break;
+        case 0b11101010: acValue = "NEXT Core on ZX-DOS"; break;
         default:         acValue = sKEY_UNKNOWN;
       }
       zprintf(" + " DUMP_REGSUB " = %s\n", "MACHINEID", acValue);
@@ -397,8 +398,9 @@ static int dumpRegister_00_3F(uint8_t uiRegNum, uint8_t uiValue)
       }
       break;
 
-    case 0x04:
-      intrinsic_nop();
+    case 0x04: /* 04 Configuration mapping ------------------------------ */
+      zprintf(" + " DUMP_REGSUB " = BANK:%02X\n", "16KBANKMAP",     uiValue & 0x7F);
+      zprintf(" + " DUMP_REGSUB " = BANK:%02X\n", "16KBANKMAP" "5", uiValue & 0xFF);
       break;
 
     case 0x05: /* 05 Peripheral 1 Settings ------------------------------ */
@@ -531,9 +533,9 @@ static int dumpRegister_00_3F(uint8_t uiRegNum, uint8_t uiValue)
       zprintf(" + " DUMP_REGSUB " = %s enabled\n", "JOYPRTMDSEL", uiValue & (1 << 7) ? "I/O mode" : "joysticks");
       break;
 
-    case 0x0C:
-    case 0x0D:
-    case 0x0E:
+    case 0x0C: /* not used */
+    case 0x0D: /* not used */
+    case 0x0E: /* 14 CORE VERSION (sub version number) ------------------ */
       intrinsic_nop();
       break;
 
@@ -549,13 +551,13 @@ static int dumpRegister_00_3F(uint8_t uiRegNum, uint8_t uiValue)
       zprintf(" + " DUMP_REGSUB " = %s\n", "REVISION", acValue);
       break;
 
-    case 0x10: /* 10 Core Boot ------------------------------------------ */
+    case 0x10: /* 16 Core Boot ------------------------------------------ */
       zprintf(" + " DUMP_REGSUB " = %s\n", "NMIBUTTON",   uiValue & (1 << 0) ? sKEY_PRESSED : sKEY_RELEASED);
       zprintf(" + " DUMP_REGSUB " = %s\n", "DRIVEBUTTON", uiValue & (1 << 1) ? sKEY_PRESSED : sKEY_RELEASED);
       zprintf(" + " DUMP_REGSUB " = %u\n", "COREID",     (uiValue >> 2) & 0x1F);
       break;
 
-    case 0x11: /* 11 Video Timing --------------------------------------- */
+    case 0x11: /* 17 Video Timing --------------------------------------- */
       switch (uiValue & 0x07)
       {
         case 0x00: acValue = "VGA base timing, clk=28000000"; break;
@@ -568,6 +570,15 @@ static int dumpRegister_00_3F(uint8_t uiRegNum, uint8_t uiValue)
         default:   acValue = "Digital, clk=27000000";
       }
       zprintf(" + " DUMP_REGSUB " = %s\n", "VGATIMING", acValue);
+
+      switch (uiValue & 0x07)
+      {
+        case 0x00: acValue = "VGA/RGB"; break;
+        case 0x01: acValue = "50 & 60 Hz"; break;
+        case 0x02: acValue = "60 Hz"; break;
+        default:   acValue = sKEY_UNKNOWN;
+      }
+      zprintf(" + " DUMP_REGSUB " = %s\n", "ANDIVIDGEN", acValue);
       break;
 
     case 0x12: /* 18 Layer 2 active RAM bank ---------------------------- */ 
@@ -577,8 +588,30 @@ static int dumpRegister_00_3F(uint8_t uiRegNum, uint8_t uiValue)
               uiValue, uiValue32);
       break;
 
-    case 0x14:
-    case 0x15:
+    case 0x14: /* 20 Global Transparency Colour ------------------------- */
+      zprintf(" + " DUMP_REGSUB " = 0x%02X\n", "GLBTRNSMASK", uiValue);
+      break;
+
+    case 0x15: /* 21 Sprite and Layer System Setup */
+      zprintf(" + " DUMP_REGSUB " = %s\n", "SPRENGCTRL",  (uiValue & (1 << 0) ? sKEY_ENABLED : sKEY_DISABLED));
+      zprintf(" + " DUMP_REGSUB " = %s\n", "SPREXTACTRL", (uiValue & (1 << 1) ? sKEY_ENABLED : sKEY_DISABLED));
+      switch ((uiValue >> 2) & 0x07)
+      {
+        case 0x00: acValue = "SLU"; break;
+        case 0x01: acValue = "LSU"; break;
+        case 0x02: acValue = "SUL"; break;
+        case 0x03: acValue = "LUS"; break;
+        case 0x04: acValue = "USL"; break;
+        case 0x05: acValue = "ULS"; break;
+        case 0x06: acValue = "(U|T)S(T|U)(B+L) comb"; break;
+        default:   acValue = "(U|T)S(T|U)(B+L-5) comb";
+      }
+      zprintf(" + " DUMP_REGSUB " = %s\n", "SETLAYRPRIO", acValue);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "SPRBRDRCLIP", (uiValue & (1 << 5) ? sKEY_ENABLED : sKEY_DISABLED));
+      zprintf(" + " DUMP_REGSUB " = %s\n", "SPRPRIO",     (uiValue & (1 << 6) ? "0 on top" : "127 on top"));
+      zprintf(" + " DUMP_REGSUB " = %s\n", "LORESCTRL",   (uiValue & (1 << 7) ? sKEY_ENABLED : sKEY_DISABLED));
+      break;
+
     case 0x16:
     case 0x17:
     case 0x18:
@@ -595,7 +628,7 @@ static int dumpRegister_00_3F(uint8_t uiRegNum, uint8_t uiValue)
       zprintf(" + " DUMP_REGSUB " = %u\n", "TILECLPIDX",  (uiValue >> 6) & 0x03);
       break;
 
-    case 0x1D:
+    case 0x1D: /* not used */
     case 0x1E:
     case 0x1F:
       intrinsic_nop();
@@ -610,7 +643,7 @@ static int dumpRegister_00_3F(uint8_t uiRegNum, uint8_t uiValue)
       zprintf(" + " DUMP_REGSUB " = %s\n", "GENLINEIRQ", uiValue & (1 << 7) ? sKEY_ON : sKEY_OFF);
       break;
 
-    case 0x21:
+    case 0x21: /* not used */
       intrinsic_nop();
       break;
 
@@ -622,8 +655,8 @@ static int dumpRegister_00_3F(uint8_t uiRegNum, uint8_t uiValue)
       break;
 
     case 0x23:
-    case 0x24:
-    case 0x25:
+    case 0x24: /* RESERVED */
+    case 0x25: /* not used */
     case 0x26:
     case 0x27:
     case 0x28:
@@ -647,12 +680,12 @@ static int dumpRegister_00_3F(uint8_t uiRegNum, uint8_t uiValue)
     case 0x37:
     case 0x38:
     case 0x39:
-    case 0x3A:
-    case 0x3B:
-    case 0x3C:
-    case 0x3D:
-    case 0x3E:
-    case 0x3F:
+    case 0x3A: /* not used */
+    case 0x3B: /* not used */
+    case 0x3C: /* not used */
+    case 0x3D: /* not used */
+    case 0x3E: /* not used */
+    case 0x3F: /* not used */
       intrinsic_nop();
       break;
 
@@ -704,17 +737,17 @@ static int dumpRegister_40_7F(uint8_t uiRegNum, uint8_t uiValue)
       break;
 
     case 0x44:
-    case 0x45:
-    case 0x46:
-    case 0x47:
-    case 0x48:
-    case 0x49:
+    case 0x45: /* not used */
+    case 0x46: /* not used */
+    case 0x47: /* not used */
+    case 0x48: /* not used */
+    case 0x49: /* not used */
     case 0x4A:
     case 0x4B:
     case 0x4C:
-    case 0x4D:
-    case 0x4E:
-    case 0x4F:
+    case 0x4D: /* not used */
+    case 0x4E: /* not used */
+    case 0x4F: /* not used */
       intrinsic_nop();
       break;
 
@@ -744,14 +777,14 @@ static int dumpRegister_40_7F(uint8_t uiRegNum, uint8_t uiValue)
       }
       break;
 
-    case 0x58:
-    case 0x59:
-    case 0x5A:
-    case 0x5B:
-    case 0x5C:
-    case 0x5D:
-    case 0x5E:
-    case 0x5F:
+    case 0x58: /* not used */
+    case 0x59: /* not used */
+    case 0x5A: /* not used */
+    case 0x5B: /* not used */
+    case 0x5C: /* not used */
+    case 0x5D: /* not used */
+    case 0x5E: /* not used */
+    case 0x5F: /* not used */
       intrinsic_nop();
       break;
 
@@ -774,9 +807,9 @@ static int dumpRegister_40_7F(uint8_t uiRegNum, uint8_t uiValue)
 
     case 0x63:
     case 0x64:
-    case 0x65:
-    case 0x66:
-    case 0x67:
+    case 0x65: /* not used */
+    case 0x66: /* not used */
+    case 0x67: /* not used */
       intrinsic_nop();
       break;
 
@@ -808,8 +841,43 @@ static int dumpRegister_40_7F(uint8_t uiRegNum, uint8_t uiValue)
       zprintf(" + " DUMP_REGSUB " = Radastan %s\n", "LORESMODE", uiValue & (1 << 5) ? sKEY_ON : sKEY_OFF);
       break;
 
-    case 0x6B:
-    case 0x6C:
+    case 0x6B: /* 107 Layer 3 (Tilemap) Control ------------------------- */
+      zprintf(" + " DUMP_REGSUB " = %s\n", "LAY3PRIO",    uiValue & (1 << 0) ? sKEY_ON : sKEY_OFF);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "512TLMDCTRL", uiValue & (1 << 1) ? sKEY_ON : sKEY_OFF);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "TXTMODECTRL", uiValue & (1 << 3) ? sKEY_ON : sKEY_OFF);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "LAY3PALSEL",  uiValue & (1 << 4) ? "palette 1" : "palette 0");
+      zprintf(" + " DUMP_REGSUB " = %s\n", "ATTENTCTRL",  uiValue & (1 << 5) ? sKEY_ON : sKEY_OFF);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "LAY3SIZCTRL", uiValue & (1 << 6) ? "80x32" : "40x32");
+      zprintf(" + " DUMP_REGSUB " = %s\n", "TILMAPENABL", uiValue & (1 << 7) ? sKEY_ON : sKEY_OFF);
+      break;
+
+    case 0x6C: /* 108 Default Layer 3 (Tilemap) Attribute --------------- */
+      uiValue16 = ZXN_READ_REG(0x6B);
+      if (uiValue16 & (1 << 5)) /* Register enabled ? */
+      {
+        if (uiValue16 & (1 << 1)) /* 512 tile mode ? */
+        {
+          zprintf(" + " DUMP_REGSUB " = %s\n", "ULAOVRLAY3", uiValue & (1 << 0) ? sKEY_ON : sKEY_OFF);
+        }
+        else
+        {
+          zprintf(" + " DUMP_REGSUB " = %u\n", "BIT8TILENR", uiValue & (1 << 0) ? 1 : 0);
+        }
+
+        if (uiValue16 & (1 << 3)) /* Textmode ? */
+        {
+          zprintf(" + " DUMP_REGSUB " = %s\n",     "ROT90CTRL",  uiValue & (1 << 1) ? sKEY_ON : sKEY_OFF);
+          zprintf(" + " DUMP_REGSUB " = %s\n",     "XMIRRCTRL",  uiValue & (1 << 2) ? sKEY_ON : sKEY_OFF);
+          zprintf(" + " DUMP_REGSUB " = %s\n",     "YMIRRCTRL",  uiValue & (1 << 3) ? sKEY_ON : sKEY_OFF);
+          zprintf(" + " DUMP_REGSUB " = 0x%02X\n", "PALOFFSET", (uiValue & 0xF0) >> 4);
+        }
+        else
+        {
+          zprintf(" + " DUMP_REGSUB " = 0x%02X\n", "PALOFFSET", (uiValue & 0xFE) >> 1);
+        }
+      }
+      break;
+
     case 0x6D:
     case 0x6E:
     case 0x6F:
@@ -861,10 +929,210 @@ static int dumpRegister_80_BF(uint8_t uiRegNum, uint8_t uiValue)
 {
   int iReturn = EOK;
 
+  uint8_t i;
   const char_t* acValue = 0;
 
   switch (uiRegNum)
   {
+    case 0x80: /* 128 Expansion Bus Enable ---------------------------------- */ 
+      zprintf(" + " DUMP_REGSUB "\n",      "---INIT----");
+      zprintf(" + " DUMP_REGSUB " = %s\n", "MEMCYCROMCS", uiValue & (1 << 0) ? sKEY_DISABLED : sKEY_ENABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "IOCYIORQULA", uiValue & (1 << 1) ? sKEY_DISABLED : sKEY_ENABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "DMMCROMCSEN", uiValue & (1 << 2) ? sKEY_ENABLED  : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "EXPBUSENA",   uiValue & (1 << 3) ? sKEY_ENABLED  : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB "\n",      "-IMMEDIATE-");
+      zprintf(" + " DUMP_REGSUB " = %s\n", "MEMCYCROMCS", uiValue & (1 << 4) ? sKEY_DISABLED : sKEY_ENABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "IOCYIORQULA", uiValue & (1 << 5) ? sKEY_DISABLED : sKEY_ENABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "DMMCROMCSEN", uiValue & (1 << 6) ? sKEY_ENABLED  : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "EXPBUSENA",   uiValue & (1 << 7) ? sKEY_ENABLED  : sKEY_DISABLED);
+      break;
+
+    case 0x81: /* 129 Expansion Bus Control --------------------------------- */
+      switch (uiValue & 0x03)
+      {
+        case 0x00: acValue = "3.5 MHz"; break;
+        case 0x01: acValue = "7 MHz";   break;
+        case 0x02: acValue = "14 MHz";  break;
+        default:   acValue = "28 MHz";
+      }
+      zprintf(" + " DUMP_REGSUB " = %s\n", "MAXCPUSPEED", acValue);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "DISKSIGCTRL", uiValue & (1 << 3) ? sKEY_ON : sKEY_OFF);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "PRMAXCPUCLK", uiValue & (1 << 4) ? sKEY_ON : sKEY_OFF);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "NMIDEBOUNCE", uiValue & (1 << 5) ? sKEY_DISABLED : sKEY_ENABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "ULAOVRDCTRL", uiValue & (1 << 6) ? sKEY_ON : sKEY_OFF);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "ROMCSFLSTAT", uiValue & (1 << 7) ? sKEY_ON : sKEY_OFF);
+      break;
+
+    case 0x82: /* 130 Internal Port Decoding Control 1/4 -------------------- */
+    case 0x86: /* 134 Expansion Bus Port Decoding Control 1/4 --------------- */
+      zprintf(" + " DUMP_REGSUB " = %s\n", "TIMEX",       uiValue & (1 << 0) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "PAGING",      uiValue & (1 << 1) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "NEXTMEMPAGE", uiValue & (1 << 2) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "+3_PAGING",   uiValue & (1 << 3) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "+3_FLOATBUS", uiValue & (1 << 4) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "DMA",         uiValue & (1 << 5) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "KEMPSTON_P1", uiValue & (1 << 6) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "KEMPSTON_P2", uiValue & (1 << 7) ? sKEY_ENABLED : sKEY_DISABLED);
+      break;
+
+    case 0x83: /* 131 Internal Port Decoding Control 2/4 -------------------- */
+    case 0x87: /* 135 Expansion Bus Port Decoding Control 2/4 --------------- */
+      zprintf(" + " DUMP_REGSUB " = %s\n", "DIVMMC",      uiValue & (1 << 0) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "MULTIFACE",   uiValue & (1 << 1) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "I2C",         uiValue & (1 << 2) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "SPI",         uiValue & (1 << 3) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "UART",        uiValue & (1 << 4) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "KEMPSTMOUSE", uiValue & (1 << 5) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "SPRITES",     uiValue & (1 << 6) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "LAYER2",      uiValue & (1 << 7) ? sKEY_ENABLED : sKEY_DISABLED);
+      break;
+
+    case 0x84: /* 132 Internal Port Decoding Control 3/4 -------------------- */
+    case 0x88: /* 136 Expansion Bus Port Decoding Control 3/4 --------------- */
+      zprintf(" + " DUMP_REGSUB " = %s\n", "AY",          uiValue & (1 << 0) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "SDVDACMODE1", uiValue & (1 << 1) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "SDVDACMODE2", uiValue & (1 << 2) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "COVOXDAC",    uiValue & (1 << 3) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "COVOXSTDAC",  uiValue & (1 << 4) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "PENTATMDAC",  uiValue & (1 << 5) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "COVOXMODAC",  uiValue & (1 << 6) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "SPECMONODAC", uiValue & (1 << 7) ? sKEY_ENABLED : sKEY_DISABLED);
+      break;
+
+    case 0x85: /* 133 Internal Port Decoding Control 4/4 -------------------- */
+    case 0x89: /* 137 Expansion Bus Port Decoding Control 4/4 --------------- */
+      zprintf(" + " DUMP_REGSUB " = %s\n", "ULAPLUS",     uiValue & (1 << 0) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "DMA",         uiValue & (1 << 1) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "PENT1024MEM", uiValue & (1 << 2) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "CTC",         uiValue & (1 << 3) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "REGRESET",    uiValue & (1 << 7) ? "hard reset" : "soft reset");
+      break;
+
+    case 0x8A: /* 138 Expansion Bus I/O Propagate Control ------------------- */
+      zprintf(" + " DUMP_REGSUB " = %s\n", "PORT_FE",     uiValue & (1 << 0) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "PORT_7FFD",   uiValue & (1 << 1) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "PORT_DFFD",   uiValue & (1 << 2) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "PORT_1FFD",   uiValue & (1 << 3) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "PORT_FF",     uiValue & (1 << 4) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "PORT_EFF7",   uiValue & (1 << 5) ? sKEY_ENABLED : sKEY_DISABLED);
+      break;
+
+    case 0x8B: /* not used */
+      break;
+
+    case 0x8C: /* 140 Alternate ROM Control --------------------------------- */
+      zprintf(" + " DUMP_REGSUB "\n",      "---INIT----");
+      zprintf(" + " DUMP_REGSUB " = %s\n", "ROM0_LOCK",   uiValue & (1 << 0) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "ROM1_LOCK",   uiValue & (1 << 1) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "ALT_ROM_SW",  uiValue & (1 << 2) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "ALT_ROM_ENA", uiValue & (1 << 3) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB "\n",      "-IMMEDIATE-");
+      zprintf(" + " DUMP_REGSUB " = %s\n", "ROM0_LOCK",   uiValue & (1 << 4) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "ROM1_LOCK",   uiValue & (1 << 5) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "ALT_ROM_SW",  uiValue & (1 << 6) ? sKEY_ENABLED : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "ALT_ROM_ENA", uiValue & (1 << 7) ? sKEY_ENABLED : sKEY_DISABLED);
+      break;
+
+    case 0x8D: /* not used */
+      break;
+
+    case 0x8E: /* 142 ZX Spectrum 128K Memory Mapping ----------------------- */
+      zprintf(" + " DUMP_REGSUB " = 0x%02X\n", "PORT_7FFD", (uiValue >> 4) & 0x07);
+      zprintf(" + " DUMP_REGSUB " = 0x%02X\n", "PORT_DFFD", (uiValue >> 7) & 0x01);
+      break;
+
+    case 0x8F: /* 143 Memory Mapping Mode Control --------------------------- */
+      switch (uiValue & 0x03)
+      {
+        case 0x00: acValue = "ZX 128K / +3";  break;
+        case 0x01: acValue = sKEY_RESERVED;   break;
+        case 0x02: acValue = "Pentagon 512K"; break;
+        default:   acValue = "Pentagon 1024K";
+      }
+      zprintf(" + " DUMP_REGSUB " = %s\n", "MEMMAPMODE", acValue);
+      break;
+
+    case 0x90: /* 144 PI GPIO Pin Output Enable 1/4 ------------------------- */
+      for (i = 0; i < 8; ++i)
+      {
+        zprintf(" + PIN_%02u      = %s\n", i, uiValue & 0x01 ? sKEY_ENABLED : sKEY_DISABLED);
+        uiValue >>= 1;
+      }
+      break;
+
+    case 0x91: /* 144 PI GPIO Pin Output Enable 2/4 ------------------------- */
+      for (i = 8; i < 16; ++i)
+      {
+        zprintf(" + PIN_%02u      = %s\n", i, uiValue & 0x01 ? sKEY_ENABLED : sKEY_DISABLED);
+        uiValue >>= 1;
+      }
+      break;
+
+    case 0x92: /* 144 PI GPIO Pin Output Enable 3/4 ------------------------- */
+      for (i = 16; i < 24; ++i)
+      {
+        zprintf(" + PIN_%02u      = %s\n", i, uiValue & 0x01 ? sKEY_ENABLED : sKEY_DISABLED);
+        uiValue >>= 1;
+      }
+      break;
+
+    case 0x93: /* 144 PI GPIO Pin Output Enable 4/4 ------------------------- */
+      for (i = 24; i < 28; ++i)
+      {
+        zprintf(" + PIN_%02u      = %s\n", i, uiValue & 0x01 ? sKEY_ENABLED : sKEY_DISABLED);
+        uiValue >>= 1;
+      }
+      break;
+
+    case 0x98: /* 152 PI GPIO Pin State 1/4 --------------------------------- */
+      for (i = 0; i < 8; ++i)
+      {
+        zprintf(" + PIN_%02u      = %s\n", i, uiValue & 0x01 ? sKEY_TRUE : sKEY_FALSE);
+        uiValue >>= 1;
+      }
+      break;
+
+    case 0x99: /* 153 PI GPIO Pin State 2/4 --------------------------------- */
+      for (i = 8; i < 16; ++i)
+      {
+        zprintf(" + PIN_%02u      = %s\n", i, uiValue & 0x01 ? sKEY_TRUE : sKEY_FALSE);
+        uiValue >>= 1;
+      }
+      break;
+
+    case 0x9A: /* 154 PI GPIO Pin State 3/4 --------------------------------- */
+      for (i = 16; i < 24; ++i)
+      {
+        zprintf(" + PIN_%02u      = %s\n", i, uiValue & 0x01 ? sKEY_TRUE : sKEY_FALSE);
+        uiValue >>= 1;
+      }
+      break;
+
+    case 0x9B: /* 155 PI GPIO Pin State 4/4 --------------------------------- */
+      for (i = 24; i < 28; ++i)
+      {
+        zprintf(" + PIN_%02u      = %s\n", i, uiValue & 0x01 ? sKEY_TRUE : sKEY_FALSE);
+        uiValue >>= 1;
+      }
+      break;
+
+    case 0xA0: /* 160 PI Peripheral Enable ---------------------------------- */
+      switch (uiValue & 0x03)
+      {
+        case 0x00: acValue = sKEY_DISABLED; break;
+        case 0x01: acValue = "Master";      break;
+        case 0x02: acValue = "Slave";       break;
+        default:   acValue = "Master & Slave";
+      }
+      zprintf(" + " DUMP_REGSUB " = %s\n", "SPIONGPIO",  acValue);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "I2C",        uiValue & (1 << 3) ? sKEY_ENABLED  : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "PICOMMTYPE", uiValue & (1 << 4) ? "RX=15,TX=14" : "RX=14,TX=15");
+      zprintf(" + " DUMP_REGSUB " = %s\n", "UART",       uiValue & (1 << 5) ? sKEY_ENABLED  : sKEY_DISABLED);
+      break;
+
+    case 0xA1: /* not used */
+      break;
+
     case 0xA2: /* 162 Pi I2S Audio Control ---------------------------------- */
       zprintf(" + " DUMP_REGSUB " = %s\n", "REDIRTOEAR", uiValue & (1 << 0) ? sKEY_TRUE : sKEY_FALSE);
       zprintf(" + " DUMP_REGSUB " = %s\n", "mute RIGHT", uiValue & (1 << 2) ? sKEY_TRUE : sKEY_FALSE);
@@ -878,6 +1146,16 @@ static int dumpRegister_80_BF(uint8_t uiRegNum, uint8_t uiValue)
         default:   acValue = "stereo";
       }
       zprintf(" + " DUMP_REGSUB " = %s\n", "I2S state",  acValue);
+      break;
+
+    case 0xA8: /* 168 ESP WiFi GPIO Output Control -------------------------- */
+      zprintf(" + " DUMP_REGSUB " = %s\n", "GPIO0OUTPUT", uiValue & (1 << 0) ? sKEY_ENABLED  : sKEY_DISABLED);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "GPIO2OUTPUT", uiValue & (1 << 2) ? sKEY_ENABLED  : sKEY_DISABLED);
+      break;
+
+    case 0xA9: /* 169 ESP WiFi GPIO Control --------------------------------- */
+      zprintf(" + " DUMP_REGSUB " = %s\n", "GPIO0", uiValue & (1 << 0) ? sKEY_TRUE : sKEY_FALSE);
+      zprintf(" + " DUMP_REGSUB " = %s\n", "GPIO2", uiValue & (1 << 2) ? sKEY_TRUE : sKEY_FALSE);
       break;
 
     case 0xB0: /* 176 Extended Keys 0 --------------------------------------- */
@@ -969,6 +1247,11 @@ static int dumpRegister_C0_FF(uint8_t uiRegNum, uint8_t uiValue)
         zprintf(" + " DUMP_REGSUB " = %s\n",     "STACKLESNMI", uiValue & (1 << 3) ? sKEY_ENABLED : sKEY_DISABLED);
         zprintf(" + " DUMP_REGSUB " = 0x%02X\n", "IM2VECTOR",   (uiValue >> 5) & 0x07);
       }
+      break;
+
+    case 0xC2: /* 194 NMI Return Address LSB ---------------------------- */
+    case 0xC3: /* 195 NMI Return Address MSB ---------------------------- */
+      intrinsic_nop();
       break;
 
     case 0xC4: /* 196 Interrupt Enable 0 -------------------------------- */
